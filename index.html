@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Курьерская смена · D-104</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div><p class="eyebrow">Доставка последней мили</p><h1>Курьерская смена</h1></div><div class="clock"><small>Время модели</small><strong id="clock">10:00</strong></div></header>
+<div class="layout">
+<section class="map-card" aria-label="Карта курьерских маршрутов">
+<div class="map-head"><div><h2>Маршруты доставки</h2><p>Один склад, три курьера, шесть заказов</p></div><div class="legend"><span>A</span><span>B</span><span>C</span></div></div>
+<svg id="map" viewBox="0 0 760 470" role="img" aria-labelledby="map-title"><title id="map-title">Схема района с курьерами, складом и адресами</title><defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#dfebe4" stroke-width="1"/></pattern></defs><rect width="760" height="470" fill="#f3f8f2"/><rect width="760" height="470" fill="url(#grid)"/><g id="roads"></g><g id="routes"></g><g id="markers"></g><g id="vehicles"></g><g id="parcel"><rect x="-12" y="-9" width="24" height="18" rx="4" fill="#fccd64" stroke="#67461b" stroke-width="2"/><path d="M0 -8V8" stroke="#67461b" stroke-width="2"/></g></svg>
+<div class="transport"><div class="buttons"><button id="guided">Показать сценарий</button><button id="play" class="secondary">Запустить вручную</button><button id="step" class="secondary">+1 мин</button><button id="reset" class="secondary">Сброс</button></div><label class="scrub" for="seek"><span>10:00</span><input id="seek" type="range" min="0" max="52" step="1" value="0" aria-label="Время сценария"><span>10:52</span></label></div>
+</section>
+<aside class="detail"><div class="order-head"><span class="eyebrow">Заказ D-104</span><span id="badge" class="badge"></span></div><h2 id="phase" aria-live="polite"></h2><p id="explain"></p><div class="times"><div><small>Вручение</small><strong id="eta"></strong></div><div><small>Конец окна</small><strong>10:27</strong></div></div>
+<div id="candidates"></div><div id="actions" class="buttons"><button id="preview">Показать маршрут B</button><button id="propose">Предложить передачу</button><button id="accept">B принимает</button><button id="scan">Сканировать выдачу</button></div>
+<div id="progress"></div><button id="compare" class="secondary">Сравнить сценарии</button></aside>
+</div>
+<section id="comparison" class="comparison" hidden><h2>Результат одной и той же смены</h2><div id="compare-grid"></div></section>
+<details><summary>Журнал событий</summary><ol id="journal"></ol></details>
+</main><script src="model.js"></script><script src="app.js"></script></body></html>
