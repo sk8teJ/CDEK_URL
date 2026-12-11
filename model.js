@@ -7,8 +7,8 @@ export const target = 'D-104';
 export const lanes = {A:-9,B:0,C:9};
 // Progress anchors share the timing model, while each route has its own street grid.
 export const streets={
- A:[[-17.4,-17.4,-9],[-15,-15,-9],[-14,-14,-9],[-12.6,-14,-17],[-7,-6,-17],[-4.5,-6,-9],[-3,-3,-9],[-2,-1,-9],[3,-1,-21],[13.75,10,-21],[16,12,-21],[19,12,-29],[25.75,24,-29]],
- B:[[-17.4,-17.4,0],[-8,-8,0],[-6,-8,-3],[-3,-3,-3],[1,1,-3],[4,1,3],[9.75,11,3],[12,14,3],[15,14,-5],[19.75,23,-5],[22,25,-5],[25,25,1],[29.75,34,1]],
+ A:[[-17.4,-17.4,-9],[-15,-15,-9],[-14,-14,-9],[-12.6,-14,-17],[-7,-6,-17],[-4.5,-6,-9],[-3,-3,-9],[-2,-1,-9],[3,-1,-21],[13.75,10,-21],[16,12,-21],[19,12,-29],[23.5,20,-29],[25.75,24,-29]],
+ B:[[-17.4,-17.4,0],[-8,-8,0],[-6,-8,-3],[-3,-3,-3],[1,1,-3],[4,1,3],[9.75,11,3],[12,14,3],[15,14,-5],[19.75,23,-5],[22,27,-5],[25,27,-29],[29.75,20,-29],[31,17,-29],[32,17,-26.4]],
  C:[[-17.4,-17.4,9],[-12,-12,9],[-8,-12,17],[-4,-5,17],[2,-5,25],[13.75,9,25]]
 };
 export function streetPoint(id,progress){
@@ -22,14 +22,14 @@ export function streetPoint(id,progress){
 }
 export const delay = {base:16, extra:20};
 
-// Every courier drives in a separate eastbound corridor. Handoff is on foot.
+// The delivery address belongs to A's original route and remains fixed after reassignment.
 export const homes = {
   'A-101': {x:13, lane:'A', mass:2},
   'A-105': {x:25, lane:'A', mass:2},
   'B-201': {x:9, lane:'B', mass:2},
   'B-202': {x:19, lane:'B', mass:2},
   'C-301': {x:13, lane:'C', mass:4},
-  [target]: {x:29, lane:'B', mass:parcelMass}
+  [target]: {x:22.75, lane:'A', mass:parcelMass}
 };
 export const initial = {A:['A-101',target,'A-105'],B:['B-201','B-202'],C:['C-301']};
 export const revised = {A:['A-101','A-105'],B:['B-201','B-202',target],C:['C-301']};
@@ -42,7 +42,7 @@ const timings = {
   [target]: {arrival:26,finish:27}
 };
 export const routes = Object.fromEntries(Object.entries(revised).map(([courier,ids])=>
-  [courier,ids.map(id=>({id,x:homes[id].x,...timings[id]}))]));
+  [courier,ids.map(id=>({id,x:id===target?29:homes[id].x,...timings[id]}))]));
 export const alternatives = {
   A:{finish:delay.base+delay.extra}, B:{finish:routes.B.at(-1).finish,mass:initialMass.B+parcelMass},
   C:{mass:initialMass.C+parcelMass}

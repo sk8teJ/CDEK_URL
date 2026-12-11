@@ -24,6 +24,12 @@ function drawStreets(){
  for(const [id,path] of Object.entries(streets)){
   for(let i=1;i<path.length;i++){
    const a=path[i-1].slice(1),b=path[i].slice(1);
+   if(id==='B'&&a[1]===-29&&b[1]===-29&&a[0]<=27){
+    if(a[0]>24)streetSegment(a,[24,-29],accents.B);
+    const start=Math.min(a[0],24);
+    item([(start+b[0])/2,.109,-28.50],[start-b[0],.014,.14],accents.B);
+    continue;
+   }
    const bypass=id==='A'&&i>=2&&i<=4;
    streetSegment(a,b,bypass?'#be8241':accents[id],bypass);
   }

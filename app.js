@@ -20,7 +20,7 @@ const chapters=[
  {at:29,name:'Точка встречи',title:'А и Б подъезжают к парковке',copy:'А едет в объезд к парковке. Б подъезжает со своей дороги. В продолжает рейс со своим грузом.'},
  {at:39,name:'Передача',title:'D‑104 переходит от А к Б',copy:'У парковки оба фургона стоят. Курьер переносит коробку между кузовами. После приёма посылка закрепляется за Б.'},
  {at:48,name:'Вручение',title:'У каждого адреса своя коробка',copy:'Фургон останавливается, курьер несёт коробку к двери. Зелёная отметка означает, что заказ вручён.'},
- {at:62,name:'Заказ D‑104',title:'Б привозит жёлтую коробку',copy:'Первые два заказа Б уже вручены. Теперь он несёт D‑104 к дому покупателя.'},
+ {at:62,name:'Заказ D‑104',title:'Б привозит жёлтую коробку',copy:'Б выполнил два своих заказа и свернул в северный квартал А. Адрес D‑104 остался прежним.'},
  {at:78,name:'Итог смены',title:'Посылка вручена в 10:27',copy:'Все остальные коробки тоже доставлены. Покупатель получил D‑104 к обещанному сроку.'}
 ];
 const timeline=[[0,0],[8,0],[15,2],[21,3],[29,5],[39,10],[46,11],[48,11],[62,25],[67,27],[78,35],[86,35]];
@@ -30,7 +30,7 @@ const cameras=[
  [28,-5,0,-1,.11,.84,27],[35,-4,0,-1,.12,.80,27],
  [39,-3.6,.1,-6,.36,.59,8.0],[47,-3.3,.1,-6,.3,.60,8.2],
  [48,3,0,2,.17,.87,37],[60,13,0,0,.18,.91,39],
- [64,27,.1,1,.29,.60,11],[67,32,.2,-.8,.34,.57,8.2],
+ [64,23,.1,-27,.22,.71,12],[67,19.5,.2,-29,.32,.76,8.2],
  [74,15,0,-3,.14,.86,34],[86,15,0,-3,.14,.86,34]
 ];
 const parkingX=-3;
@@ -56,6 +56,7 @@ function itinerary(id){
  for(const stop of routes[id]){
    points.push([stop.arrival,stop.x+.75],[stop.finish,stop.x+.75]);
  }
+ if(id==='B')points.push([28,31],[29,32]);
  return points;
 }
 const trips=Object.fromEntries(Object.keys(lanes).map(id=>[id,itinerary(id)]));
@@ -82,7 +83,7 @@ function transferBox(s,vans){
 function dropBox(stop,van,minute){
  const destination=door(stop.id);
  const f=smooth((minute-stop.arrival)/(stop.finish-stop.arrival));
- const rear=[van.x-1.52,.65,van.z];
+ const rear=[van.x-Math.sin(van.angle)*1.52,.65,van.z-Math.cos(van.angle)*1.52];
  const curb=[destination[0],.64,address(stop.id).road-1.10];
  return f<.55?mix(rear,curb,f/.55):mix(curb,destination,(f-.55)/.45);
 }
@@ -204,9 +205,9 @@ function drawScene(s,time) {
  if(s>=29&&s<39)label('parking',labelMeta.parking,'home',[parkingX,1.1,-6],list);
  if(s>=9){
    for(const [id,home] of Object.entries(homes)){
-     const done=routes[home.lane].some(stop=>stop.id===id&&time>=stop.finish);
+     const done=Object.values(routes).some(stops=>stops.some(stop=>stop.id===id&&time>=stop.finish));
      const point=address(id);
-     label('house-'+id,id===target?'Дом D‑104':id+(done?' ✓':''),done?'delivered':'home',[point.x,id===target?3.05:2.53,point.z],list);
+     label('house-'+id,id===target?(s<39?'D‑104 · адрес А':'Дом D‑104'):id+(done?' ✓':''),done?'delivered':'home',[point.x,id===target?3.05:2.53,point.z],list);
    }
  }
  layoutLabels(list);
