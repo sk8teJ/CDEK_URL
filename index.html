@@ -1,28 +1,28 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Посылка D-104 · Доставка вовремя</title><link rel="stylesheet" href="style.css"></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D-104 · Доставка вовремя</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
-<header class="header"><div><p class="eyebrow">Курьерская доставка · учебное демо</p><h1>Успеет ли посылка?</h1></div><div class="deadline"><span>Покупатель ждёт до</span><strong>10:27</strong></div></header>
-<div class="layout">
-<section class="map-card" aria-label="Учебная карта"><div class="map-toolbar"><span id="mapCaption"></span><span id="clock">10:02</span></div>
-<svg id="map" viewBox="0 0 760 490" role="img" aria-labelledby="mapTitle">
-<title id="mapTitle">Схема маршрута от склада до покупателя</title>
-<defs><pattern id="blocks" width="71" height="66" patternUnits="userSpaceOnUse"><rect x="6" y="7" width="53" height="46" rx="8" fill="#e1eadf"/><path d="M66 0v66M0 60h71" stroke="#f8faf6" stroke-width="7"/></pattern></defs>
-<rect width="760" height="490" fill="#edf3e9"/><rect width="760" height="490" fill="url(#blocks)"/>
-<path d="M0 111Q180 56 359 116T760 106" fill="none" stroke="#d4e6dc" stroke-width="37"/>
-<g id="roads"></g><g id="route"></g><g id="stops"></g>
-<g id="warehouse" transform="translate(113 353)"><circle cy="-10" r="31" fill="#fff"/><path d="M-19 -14 0 -29 19 -14v23h-38z" fill="#244637"/><rect x="-7" y="-9" width="14" height="18" rx="2" fill="#d2e8d8"/><text class="landmark" text-anchor="middle" y="43">Склад</text></g>
-<g id="customer" transform="translate(600 188)"><circle r="28" fill="#fff"/><circle r="17" id="customerPin" fill="#264936"/><path d="M-6 2 0 -5 6 2v6h-12z" fill="#fff"/><text class="landmark" text-anchor="middle" y="-38">Покупатель</text></g>
-<g id="courier"><circle r="17" fill="#135bd2" stroke="white" stroke-width="3"/><text text-anchor="middle" dy=".35em" fill="white" font-weight="800">Б</text></g>
-<g id="parcel"><rect x="-13" y="-10" width="26" height="20" rx="5" fill="#ffca55" stroke="#704711" stroke-width="1.6"/><path d="M0 -9v8" stroke="#704711" stroke-width="2"/></g>
+<header><div class="brand"><span class="mark">↗</span> Доставка D-104</div><div class="due">Покупатель ждёт до <strong>10:27</strong></div></header>
+<section class="player" aria-label="Автопоказ курьерской смены">
+<div class="copy" aria-live="polite"><div class="eyebrow"><span id="chapter"></span><time id="clock"></time></div><h1 id="title"></h1><p id="description"></p></div>
+<div class="screen" id="screen">
+<svg id="depotView" viewBox="0 0 760 395" role="img" aria-label="Склад, посылка и три фургона">
+<defs>
+<linearGradient id="yard" x2="0" y2="1"><stop stop-color="#f6eee0"/><stop offset="1" stop-color="#daceb3"/></linearGradient>
+<linearGradient id="roof" x2="1" y2="1"><stop stop-color="#587567"/><stop offset="1" stop-color="#2b483c"/></linearGradient>
+<g id="van"><ellipse cx="93" cy="73" rx="95" ry="15" fill="#293d30" opacity=".18"/><path d="M5 18h109l21-11H26z" fill="#fff" opacity=".55"/><path d="M5 18h109v48H5z" fill="currentColor"/><path d="M114 18l21-11h16l26 23v32l-63 4z" fill="currentColor"/><path d="M114 18l21-11h16l26 23v32l-63 4z" fill="#183329" opacity=".19"/><path d="M137 17h12l20 17h-32z" fill="#d5efea"/><path d="M118 24h14v19h-14z" fill="#284c44"/><path d="M7 56h171" stroke="#fff" opacity=".35" stroke-width="2"/><circle cx="37" cy="66" r="13" fill="#24332d"/><circle cx="149" cy="66" r="13" fill="#24332d"/><circle cx="37" cy="66" r="5" fill="#c2cbc1"/><circle cx="149" cy="66" r="5" fill="#c2cbc1"/><path d="M166 50h10" stroke="#fff5cb" stroke-width="5"/></g>
+</defs>
+<rect width="760" height="395" fill="url(#yard)"/><path d="M-23 316 527 122 794 216 242 408z" fill="#acb3a5"/><path d="m27 339 551-193m-469 225 550-194m-466 222 550-194" stroke="#f8f2d9" stroke-width="2" stroke-dasharray="14 12"/>
+<path d="M27 109 211 44l174 63-185 70z" fill="url(#roof)"/><path d="M27 109 200 177v112L27 222z" fill="#e1dcc3"/><path d="M200 177 385 107v111l-185 71z" fill="#9caa90"/><path d="m43 128 140 54v57L43 185z" fill="#547063"/><path d="m218 180 147-56" stroke="#dbe4c8" stroke-width="5"/>
+<path d="m63 187 56 21v53l-56-21z" fill="#263e35"/><path d="m127 211 36 14v46l-36-14z" fill="#40594c"/><text x="54" y="106" fill="#fff9dc" font-size="24" font-weight="850" transform="rotate(-19 54 106)">СКЛАД</text>
+<g transform="translate(311 128)"><use href="#van" style="color:#dc654b"/><text x="51" y="52" class="van-letter">А</text></g>
+<g transform="translate(401 206)"><use href="#van" style="color:#21805c"/><text x="51" y="52" class="van-letter">Б</text></g>
+<g transform="translate(504 283)"><use href="#van" style="color:#4677a4"/><text x="51" y="52" class="van-letter">В</text></g>
+<path id="transferPath" d="M159 253 Q277 317 441 255" fill="none" stroke="#835813" stroke-width="3" stroke-dasharray="7 7" opacity="0"/>
+<g id="parcel"><ellipse cx="1" cy="16" rx="25" ry="8" fill="#263d31" opacity=".24"/><path d="m-20-10 21-8 20 8-20 8z" fill="#ffe490"/><path d="m-20-10 21 8v22l-21-9z" fill="#e8aa39"/><path d="m1-2 20-8v22L1 20z" fill="#c48321"/><path d="m-7-15 20 8v8" fill="none" stroke="#fff0b5" stroke-width="4"/><text y="38" text-anchor="middle" fill="#324539" paint-order="stroke" stroke="#fff7df" stroke-width="5" font-size="17" font-weight="800">D-104</text></g>
 </svg>
-<footer class="map-footer"><span><i></i>Посылка D-104</span><span>Условная карта · время ускорено</span></footer>
+<div id="routesView" class="routes" hidden></div>
+</div>
+<aside id="facts" class="facts"></aside>
+<footer><button id="pause" type="button">Пауза</button><button id="restart" type="button">С начала</button><progress id="progress" max="1" value="0" aria-label="Ход показа"></progress><span id="elapsed"></span></footer>
 </section>
-<section class="story" aria-live="polite">
-<ol id="stages" class="stages"><li>Задержка</li><li>Передача</li><li>Вручение</li></ol>
-<div id="status" class="status"></div><h2 id="headline"></h2><p id="description"></p>
-<div class="times"><div><span>Если везёт А</span><strong id="etaA"></strong><small>опоздает на 9 минут</small></div><div><span>Если везёт Б</span><strong id="etaB"></strong><small>успеет вовремя</small></div></div>
-<button id="transfer">Передать посылку курьеру Б <span aria-hidden="true">→</span></button>
-<button id="reset" class="secondary" hidden>↻ Показать ещё раз</button>
-<details><summary>Как система выбрала Б?</summary><p>Посылка ещё на складе. У Б есть место, и после двух своих доставок он успеет к покупателю до конца окна.</p></details>
-</section>
-</div></main><script src="model.js"></script><script src="app.js"></script></body></html>
+</main><script src="model.js"></script><script src="app.js"></script></body></html>
