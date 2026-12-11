@@ -1,28 +1,34 @@
-import {door, homes, lanes, roadZ, detourZ} from './model.js';
+import {address, door, homes, lanes, streets} from './model.js';
 const stone='#c6c9b9', white='#f4ecda', glass='#5e8b88', dark='#33433e';
 const asphalt='#969f97', roadMark='#e9e9d3';
 const make=(at,size,color,kind='box',angle=0,axis=0)=>({at,size,color,kind,angle,axis});
 const staticObjects=[];
 const item=(...args)=>staticObjects.push(make(...args));
-function ribbon(center,from,to,width,color,y){
- const vertices=[];
- const point=(x,side)=>[x,y,center(x)+side*width/2,0,1,0];
- for(let x=from;x<to;x+=.45){
-   const next=Math.min(to,x+.45);
-   const a=point(x,-1),b=point(x,1),c=point(next,1),d=point(next,-1);
-   vertices.push(...a,...b,...c,...a,...c,...d);
+const accents={A:'#a75d4e',B:'#438062',C:'#537ca0'};
+function streetSegment(a,b,color,guide=false){
+ const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+ const angle=-Math.atan2(dz,dx), x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
+ item([x,.028,z],[length+4.35,.055,4.35],'#d0d6c6','box',angle);
+ // Flush sections and square junctions keep corners continuous.
+ item([x,.064,z],[length+2.9,.05,2.9],asphalt,'box',angle);
+ if(color){
+  item([x,.096,z],[length,.011,.16],color,'box',angle);
+  const marker=guide?'#f7d080':roadMark;
+  for(let f=1.5;f<length-1;f+=2.5){
+   const u=f/length;
+   item([a[0]+dx*u,.103,a[1]+dz*u],[.85,.012,.08],marker,'box',angle);
+  }
  }
- staticObjects.push({...make([0,0,0],[1,1,1],color),geometry:new Float32Array(vertices)});
 }
-function road(id){
- const center=x=>roadZ(id,x);
- ribbon(center,-19,38,5.25,'#d2d7c8',.027);
- ribbon(center,-19,38,3.8,asphalt,.058);
- ribbon(x=>center(x)+1.85,-19,38,.10,{A:'#a75d4e',B:'#438062',C:'#537ca0'}[id],.083);
- for(let x=-16;x<37;x+=2.5){
-   const z=center(x);
-   item([x,.087,z],[1.14,.017,.09],roadMark,'box',-Math.atan2(center(x+.52)-center(x-.52),1.04));
+function drawStreets(){
+ for(const [id,path] of Object.entries(streets)){
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1].slice(1),b=path[i].slice(1);
+   const bypass=id==='A'&&i>=2&&i<=4;
+   streetSegment(a,b,bypass?'#be8241':accents[id],bypass);
+  }
  }
+ streetSegment([-14,-9],[-6,-9],null);
 }
 function tree(x,z,height){
  item([x,.11,z],[1.2,.12,1.05],'#abb49b','cylinder');
@@ -50,25 +56,35 @@ function house(x,z,w,d,h,wall,roof){
  item([x-.12,.12,z+d/2+.25],[.64,.13,.47],stone);
  item([x+w*.25,h+.46,z-.23],[.36,.26,.38],'#606b64');
 }
-item([5,-.35,0],[90,.7,40],'#c4d2b7');
-const accents={A:'#a75d4e',B:'#438062',C:'#537ca0'};
-for(const id of Object.keys(lanes)){
- road(id);
- for(let x=-13;x<=35;x+=6){
-   const z=roadZ(id,x);
-   item([x,.082,z+2.6],[3.3,.04,.68],'#adc19b');
-   if(x%2)tree(x,z+3.0,1.56);
+item([5,-.36,0],[94,.7,78],'#c4d2b7');
+drawStreets();
+function closeToStreet(x,z,clearance){
+ for(const path of Object.values(streets)){
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i];
+   const dx=Math.max(Math.min(a[1],b[1])-x,0,x-Math.max(a[1],b[1]));
+   const dz=Math.max(Math.min(a[2],b[2])-z,0,z-Math.max(a[2],b[2]));
+   if(Math.hypot(dx,dz)<clearance)return true;
+  }
  }
- for(const x of [-10,2,18,33]){
-   const z=roadZ(id,x);
-   item([x,.75,z+1.97],[.08,1.46,.08],'#657368','cylinder');
-   item([x-.14,1.48,z+1.93],[.37,.085,.16],'#f4ebc9');
+ return false;
+}
+const blockColors=['#ddd5bf','#c6d3c7','#dbbca6','#e4dfc9','#c9ccd7'];
+const roofColors=['#51685b','#727e75','#906f63','#52636a'];
+for(let row=0;row<12;row++)for(let col=0;col<13;col++){
+ const x=-18+col*4.85+(row%2)*.62,z=-34+row*6.02;
+ const key=(row*17+col*11)%23;
+ if(Math.abs(x+8)<7.5&&Math.abs(z+9)<3.2 || Math.abs(x+3)<5&&Math.abs(z+6)<4.0)continue;
+ if(closeToStreet(x,z,3.8))continue;
+ if(Object.keys(homes).some(id=>{const p=address(id);return Math.abs(p.x-x)<4.1&&Math.abs(p.z-z)<3.65;}))continue;
+ if(key%5===1){tree(x-.55,z,2.1);tree(x+.84,z+.8,1.56);}
+ else {
+  const h=1.5+(key%5)*.49;
+  house(x,z,2.20+(key%3)*.37,2.18+(key%2)*.44,h,blockColors[key%5],roofColors[key%4]);
  }
 }
-ribbon(detourZ,-15,-3,3.2,asphalt,.067);
-for(let x=-14.4;x<-3.6;x+=1.02){
- const dz=detourZ(x+.32)-detourZ(x-.32);
- item([x,.094,detourZ(x)],[.49,.018,.13],'#e8b66d','box',-Math.atan2(dz,.64));
+for(const [x,z] of [[-16,-11.6],[-8,-19.8],[-1,-13],[-4,4],[5,5.6],[18,-7.3],[27,3.9],[-9,12],[0,27.5],[15,-24.3],[30,-28]]){
+ tree(x,z,1.7);
 }
 item([-21,.073,0],[15,.13,26.5],'#b1b8ab');
 item([-26,1.68,0],[8.7,3.18,26.0],'#e7e6d3');
@@ -84,16 +100,21 @@ for(const [id,z] of Object.entries(lanes)){
  }
  item([-25.5,3.81,z],[1.84,.22,1.15],'#8b9b84');
 }
-for(const [id,{x,lane}] of Object.entries(homes)){
- const z=roadZ(lane,x);
+for(const id of Object.keys(homes)){
+ const {x,z,road}=address(id);
  const feature=id==='D-104';
- house(x,z-3.54,feature?2.95:2.55,2.08,feature?2.31:1.75,feature?'#f4e3ba':'#efe8d6',feature?'#6a805f':'#697c73');
+ const tone=feature?'#f3d488':'#e7d9a7';
+ house(x,z,feature?2.95:2.55,2.08,feature?2.31:1.75,feature?'#fff0c1':'#fff4d8',feature?'#9b682d':'#696346');
  const [dx,,dz]=door(id);
- item([dx,.096,(dz+z-1.15)/2],[.59,.08,Math.abs(dz-z+1.15)+.15],'#eadabd');
- item([dx,.17,dz],[.69,.13,.43],'#dfd2b3');
+ item([dx,.096,(dz+road-1.10)/2],[.86,.08,Math.abs(dz-road+1.10)+.15],tone);
+ item([dx,.17,dz],[.69,.13,.43],tone);
+ item([dx,.106,road-1.10],[1.03,.024,1.03],feature?'#f1bb48':'#efd77f','cylinder');
+ item([dx,.126,road-1.10],[.58,.025,.58],'#faf4db','cylinder');
+ item([x+1.05,.49,road-1.72],[.10,.80,.10],'#b7954d');
+ item([x+1.05,.88,road-1.72],[.49,.29,.12],tone);
 }
-item([-3,.08,-4.55],[7.6,.12,3.90],'#b8bfb0');
-for(let i=0;i<5;i++)item([-6+i*1.35,.15,-4.6],[.072,.014,2.7],'#f0ecd1');
+item([-4,.065,-6],[8.6,.083,3.4],'#bbbfb1');
+for(let i=0;i<5;i++)item([-7.1+i*1.35,.115,-6],[.072,.014,2.75],'#f0ecd1');
 export const palette={A:['#ba4a3c','#e98570'],B:['#237854','#67a987'],C:['#3e729e','#77a3c7']};
 export function drawWorld(draw){for(const obj of staticObjects)draw(obj);}
 export function drawVan(draw,id,{x,z,angle},doors=0) {

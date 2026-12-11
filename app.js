@@ -1,6 +1,6 @@
 import {createRenderer} from './renderer.js';
 import {drawWorld,drawVan,drawParcel,drawPerson,drawBarrier} from './world.js';
-import {alternatives,capacity,canTransfer,deadline,initial,initialMass,lanes,meeting,parcelMass,routes,homes,target,door,roadZ,detourZ,delay} from './model.js';
+import {alternatives,capacity,canTransfer,deadline,initial,initialMass,lanes,meeting,parcelMass,routes,homes,target,door,address,streetPoint,delay} from './model.js';
 
 const el=id=>document.getElementById(id);
 const clock=t=>'10:'+String(Math.floor(t+1e-6)).padStart(2,'0');
@@ -14,7 +14,7 @@ const playbackRate=1.16;
 const playbackSeconds=Math.round(duration/playbackRate);
 const chapters=[
  {at:0,name:'Погрузка',title:'Три фургона получают заказы',copy:'А забирает три коробки, Б — две, В — одну. Жёлтая D‑104 загружается в фургон А.'},
- {at:8,name:'Выезд',title:'Каждый едет по своему маршруту',copy:'Три фургона выезжают по отдельным дорогам. Покупатель ждёт D‑104 до 10:27.'},
+ {at:8,name:'Выезд',title:'Каждый едет по своему маршруту',copy:'А едет на север, Б — на восток, В — на юг. Покупатель ждёт D‑104 до 10:27.'},
  {at:15,name:'Задержка',title:'А опаздывает на 9 минут',copy:'Прямая дорога А закрыта. Объезд добавит 20 минут: вместо 10:16 посылка приедет в 10:36.'},
  {at:21,name:'Опрос водителей',title:'Кто успеет доставить коробку?',copy:'А опоздает из-за объезда. У В перегруз: 4 кг уже в кузове, ещё 3 кг весит D‑104. Б проходит обе проверки.'},
  {at:29,name:'Точка встречи',title:'А и Б подъезжают к парковке',copy:'А едет в объезд к парковке. Б подъезжает со своей дороги. В продолжает рейс со своим грузом.'},
@@ -25,12 +25,13 @@ const chapters=[
 ];
 const timeline=[[0,0],[8,0],[15,2],[21,3],[29,5],[39,10],[46,11],[48,11],[62,25],[67,27],[78,35],[86,35]];
 const cameras=[
- [0,-19.5,0,0,.39,.66,12.0],[7,-18.5,0,0,.44,.67,13.2],
- [9,-15,0,0,.2,.76,15],[15,-8.6,0,0,.18,.78,17],
- [28,-7,0,-2.5,.26,.74,17.4],[35,-6.5,0,-2.9,.23,.70,17.4],[39,-3.6,.1,-4.5,.4,.55,7.8],
- [47,-3.3,.1,-4.5,.34,.55,8.2],[48,3,0,0,.20,.78,19.5],
- [61,16,0,0,.21,.76,18],[63,25,.1,0,.32,.54,8.3],
- [67,27,.2,-.8,.35,.55,7.4],[72,16,0,0,.2,.78,18.3],[86,17,0,0,.2,.78,18.3]
+ [0,-19.5,0,0,.32,.67,12.0],[7,-14,0,0,.22,.71,16],
+ [10,-11,0,1,.14,.76,22],[15,-10,0,-1,.12,.87,25],
+ [28,-5,0,-1,.11,.84,27],[35,-4,0,-1,.12,.80,27],
+ [39,-3.6,.1,-6,.36,.59,8.0],[47,-3.3,.1,-6,.3,.60,8.2],
+ [48,3,0,2,.17,.87,37],[60,13,0,0,.18,.91,39],
+ [64,27,.1,1,.29,.60,11],[67,32,.2,-.8,.34,.57,8.2],
+ [74,15,0,-3,.14,.86,34],[86,15,0,-3,.14,.86,34]
 ];
 const parkingX=-3;
 const startX=-17.4;
@@ -61,10 +62,11 @@ const trips=Object.fromEntries(Object.keys(lanes).map(id=>[id,itinerary(id)]));
 const loads=Object.fromEntries(Object.entries(initial).flatMap(([courier,ids])=>
  ids.map((id,i)=>[id,{courier,i,from:1+i*1.65,to:2.48+i*1.65}])));
 function vanOf(id,minute){
- const x=sample(trips[id],minute)[0];
- const center=id==='A'&&minute>=5&&minute<=meeting.at?detourZ:p=>roadZ(id,p);
- const tangent=(center(x+.12)-center(x-.12))/.24;
- return {x,z:center(x),angle:Math.atan2(1,tangent)};
+ const progress=sample(trips[id],minute)[0];
+ const [x,z]=streetPoint(id,progress);
+ const before=streetPoint(id,progress-.28),after=streetPoint(id,progress+.28);
+ const angle=Math.atan2(after[0]-before[0],after[1]-before[1]);
+ return {x,z,angle};
 }
 function loadBox(id,s,vans){
  const load=loads[id],van=vans[load.courier];
@@ -75,13 +77,13 @@ function loadBox(id,s,vans){
 }
 function transferBox(s,vans){
  const f=smooth((s-40.2)/5.8);
- return [vans.A.x-1.70,.69+.13*Math.sin(f*Math.PI),blend(lanes.A,lanes.B,f)];
+ return [vans.A.x-1.70,.69+.13*Math.sin(f*Math.PI),blend(vans.A.z,vans.B.z,f)];
 }
 function dropBox(stop,van,minute){
  const destination=door(stop.id);
  const f=smooth((minute-stop.arrival)/(stop.finish-stop.arrival));
  const rear=[van.x-1.52,.65,van.z];
- const curb=[destination[0],.64,roadZ(homes[stop.id].lane,destination[0])-1.18];
+ const curb=[destination[0],.64,address(stop.id).road-1.10];
  return f<.55?mix(rear,curb,f/.55):mix(curb,destination,(f-.55)/.45);
 }
 function view(s,width){
@@ -198,12 +200,13 @@ function drawScene(s,time) {
  }
  if(s<8)label('warehouse',labelMeta.warehouse,'home',[-24.5,4.2,0],list);
  if(s>=15&&s<39)label('risk','Проезд закрыт','warning',[-12,1.42,-9],list);
- if(s>=15&&s<39)label('detour','Объезд · +'+delay.extra+' мин','cargo',[-9,1.04,detourZ(-9)],list);
- if(s>=29&&s<39)label('parking',labelMeta.parking,'home',[parkingX,1.1,-4.5],list);
- if(s>=48){
+ if(s>=15&&s<39)label('detour','Объезд · +'+delay.extra+' мин','cargo',[-10,1.04,-17],list);
+ if(s>=29&&s<39)label('parking',labelMeta.parking,'home',[parkingX,1.1,-6],list);
+ if(s>=9){
    for(const [id,home] of Object.entries(homes)){
      const done=routes[home.lane].some(stop=>stop.id===id&&time>=stop.finish);
-     label('house-'+id,id===target?'Дом D‑104':id+(done?' ✓':''),done?'delivered':'home',[home.x,id===target?3.05:2.53,roadZ(home.lane,home.x)-3.54],list);
+     const point=address(id);
+     label('house-'+id,id===target?'Дом D‑104':id+(done?' ✓':''),done?'delivered':'home',[point.x,id===target?3.05:2.53,point.z],list);
    }
  }
  layoutLabels(list);
