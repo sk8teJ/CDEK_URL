@@ -1,28 +1,12 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D-104 · Доставка вовремя</title><link rel="stylesheet" href="style.css"></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e9ece5"><title>D-104 · Переназначение доставки</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
-<header><div class="brand"><span class="mark">↗</span> Доставка D-104</div><div class="due">Покупатель ждёт до <strong>10:27</strong></div></header>
-<section class="player" aria-label="Автопоказ курьерской смены">
-<div class="copy" aria-live="polite"><div class="eyebrow"><span id="chapter"></span><time id="clock"></time></div><h1 id="title"></h1><p id="description"></p></div>
-<div class="screen" id="screen">
-<svg id="depotView" viewBox="0 0 760 395" role="img" aria-label="Склад, посылка и три фургона">
-<defs>
-<linearGradient id="yard" x2="0" y2="1"><stop stop-color="#f6eee0"/><stop offset="1" stop-color="#daceb3"/></linearGradient>
-<linearGradient id="roof" x2="1" y2="1"><stop stop-color="#587567"/><stop offset="1" stop-color="#2b483c"/></linearGradient>
-<g id="van"><ellipse cx="93" cy="73" rx="95" ry="15" fill="#293d30" opacity=".18"/><path d="M5 18h109l21-11H26z" fill="#fff" opacity=".55"/><path d="M5 18h109v48H5z" fill="currentColor"/><path d="M114 18l21-11h16l26 23v32l-63 4z" fill="currentColor"/><path d="M114 18l21-11h16l26 23v32l-63 4z" fill="#183329" opacity=".19"/><path d="M137 17h12l20 17h-32z" fill="#d5efea"/><path d="M118 24h14v19h-14z" fill="#284c44"/><path d="M7 56h171" stroke="#fff" opacity=".35" stroke-width="2"/><circle cx="37" cy="66" r="13" fill="#24332d"/><circle cx="149" cy="66" r="13" fill="#24332d"/><circle cx="37" cy="66" r="5" fill="#c2cbc1"/><circle cx="149" cy="66" r="5" fill="#c2cbc1"/><path d="M166 50h10" stroke="#fff5cb" stroke-width="5"/></g>
-</defs>
-<rect width="760" height="395" fill="url(#yard)"/><path d="M-23 316 527 122 794 216 242 408z" fill="#acb3a5"/><path d="m27 339 551-193m-469 225 550-194m-466 222 550-194" stroke="#f8f2d9" stroke-width="2" stroke-dasharray="14 12"/>
-<path d="M27 109 211 44l174 63-185 70z" fill="url(#roof)"/><path d="M27 109 200 177v112L27 222z" fill="#e1dcc3"/><path d="M200 177 385 107v111l-185 71z" fill="#9caa90"/><path d="m43 128 140 54v57L43 185z" fill="#547063"/><path d="m218 180 147-56" stroke="#dbe4c8" stroke-width="5"/>
-<path d="m63 187 56 21v53l-56-21z" fill="#263e35"/><path d="m127 211 36 14v46l-36-14z" fill="#40594c"/><text x="54" y="106" fill="#fff9dc" font-size="24" font-weight="850" transform="rotate(-19 54 106)">СКЛАД</text>
-<g transform="translate(311 128)"><use href="#van" style="color:#dc654b"/><text x="51" y="52" class="van-letter">А</text></g>
-<g transform="translate(401 206)"><use href="#van" style="color:#21805c"/><text x="51" y="52" class="van-letter">Б</text></g>
-<g transform="translate(504 283)"><use href="#van" style="color:#4677a4"/><text x="51" y="52" class="van-letter">В</text></g>
-<path id="transferPath" d="M159 253 Q277 317 441 255" fill="none" stroke="#835813" stroke-width="3" stroke-dasharray="7 7" opacity="0"/>
-<g id="parcel"><ellipse cx="1" cy="16" rx="25" ry="8" fill="#263d31" opacity=".24"/><path d="m-20-10 21-8 20 8-20 8z" fill="#ffe490"/><path d="m-20-10 21 8v22l-21-9z" fill="#e8aa39"/><path d="m1-2 20-8v22L1 20z" fill="#c48321"/><path d="m-7-15 20 8v8" fill="none" stroke="#fff0b5" stroke-width="4"/><text y="38" text-anchor="middle" fill="#324539" paint-order="stroke" stroke="#fff7df" stroke-width="5" font-size="17" font-weight="800">D-104</text></g>
-</svg>
-<div id="routesView" class="routes" hidden></div>
+<header><div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#204b3a"/><path d="M7 17h15m-5-5 5 5-5 5M9 10h8" stroke="#f8efda" fill="none" stroke-width="2" stroke-linecap="round"/></svg> Диспетчерская</div><div class="deadline">Доставить до <strong>10:27</strong></div></header>
+<section class="player" aria-label="Трёхмерная демонстрация доставки">
+<div class="viewport" id="viewport"><canvas id="canvas" role="img" aria-label="Трёхмерный склад и маршруты трёх курьеров"></canvas><div id="pins" aria-hidden="true"></div>
+<div class="panel" aria-live="polite"><div class="scene-line"><span id="chapter"></span><time id="clock"></time></div><h1 id="title"></h1><p id="description"></p><div id="choices" class="choices" hidden></div></div>
+<div class="comparison" id="comparison" hidden></div><p id="graphicsError" class="graphics-error" hidden>Для трёхмерной сцены требуется WebGL. Текст сценария доступен в панели слева.</p>
 </div>
-<aside id="facts" class="facts"></aside>
-<footer><button id="pause" type="button">Пауза</button><button id="restart" type="button">С начала</button><progress id="progress" max="1" value="0" aria-label="Ход показа"></progress><span id="elapsed"></span></footer>
+<footer><button id="restart" type="button" aria-label="С начала">↻ <span>С начала</span></button><button id="pause" type="button">Пауза</button><progress id="progress" max="1" value="0" aria-label="Ход показа"></progress><span id="elapsed"></span></footer>
 </section>
-</main><script src="model.js"></script><script src="app.js"></script></body></html>
+</main><script type="module" src="app.js"></script></body></html>
