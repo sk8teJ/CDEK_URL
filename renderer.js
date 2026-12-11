@@ -98,8 +98,18 @@ export function createRenderer(canvas) {
     boundMesh=null;
     return true;
   }
-  function draw({kind='box',at,size,color,angle=0,axis=0}){
-    const mesh=meshes[kind];
+  const customMeshes=new WeakMap();
+  function draw({kind='box',at,size,color,angle=0,axis=0,geometry}){
+    let mesh=meshes[kind];
+    if(geometry){
+      mesh=customMeshes.get(geometry);
+      if(!mesh){
+        const buffer=gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,geometry,gl.STATIC_DRAW);
+        mesh={buffer,count:geometry.length/6};
+        customMeshes.set(geometry,mesh);
+      }
+    }
     if(mesh!==boundMesh){
       gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);
       gl.vertexAttribPointer(position,3,gl.FLOAT,false,24,0);

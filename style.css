@@ -7,3 +7,4 @@
 .viewport .comparison{z-index:2}
 .pin.home{background:#fffae7;color:#284032;border:1px solid #d5ddc8}.pin.cargo{background:#fffaf0;color:#365144;border:1px solid #d5ddc8}.pin.delivered{background:#2b654c;color:white}
 @media(max-width:700px){.viewport{grid-template-columns:1fr;grid-template-rows:155px minmax(0,1fr);height:78svh;min-height:500px}.viewport .panel{grid-column:1;grid-row:1;margin:6px;max-height:151px;overflow:auto}.viewport canvas,.viewport #pins{grid-column:1;grid-row:2}.viewport .comparison{bottom:8px}}
+.weight{position:relative;display:flex;height:9px;margin:6px 0 4px;box-shadow:0 0 0 1px #8f493763;border-radius:4px;background:#fff2e9}.weight i{background:#668891;border-radius:4px 0 0 4px}.weight i+i{background:repeating-linear-gradient(135deg,#ca684a 0 4px,#eb9b74 4px 8px);border-radius:0 4px 4px 0}.weight em{position:absolute;height:15px;top:-3px;border-left:2px solid #703829}

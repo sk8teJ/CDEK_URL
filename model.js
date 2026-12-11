@@ -5,6 +5,16 @@ export const initialMass = {A:7, B:4, C:4};
 export const meeting = {at:10,service:1};
 export const target = 'D-104';
 export const lanes = {A:-9,B:0,C:9};
+export function roadZ(id,x){
+  // The parallel corridors bend together, preserving their separation.
+  const along=Math.max(0,x-2);
+  return lanes[id]+2.55*Math.sin(along*.31)*Math.min(1,along/4);
+}
+export function detourZ(x){
+  const u=Math.max(0,Math.min(1,(x+15)/12));
+  return roadZ('A',x)-5.8*Math.sin(Math.PI*u)**2;
+}
+export const delay = {base:16, extra:20};
 
 // Every courier drives in a separate eastbound corridor. Handoff is on foot.
 export const homes = {
@@ -28,8 +38,8 @@ const timings = {
 export const routes = Object.fromEntries(Object.entries(revised).map(([courier,ids])=>
   [courier,ids.map(id=>({id,x:homes[id].x,...timings[id]}))]));
 export const alternatives = {
-  A:{finish:16+20}, B:{finish:routes.B.at(-1).finish,mass:initialMass.B+parcelMass},
+  A:{finish:delay.base+delay.extra}, B:{finish:routes.B.at(-1).finish,mass:initialMass.B+parcelMass},
   C:{mass:initialMass.C+parcelMass}
 };
 export const canTransfer = alternatives.B.mass<=capacity.B && alternatives.B.finish<=deadline;
-export const door = id=>[homes[id].x,.35,lanes[homes[id].lane]-2.08];
+export const door = id=>[homes[id].x,.35,roadZ(homes[id].lane,homes[id].x)-2.08];

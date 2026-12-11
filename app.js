@@ -1,6 +1,6 @@
 import {createRenderer} from './renderer.js';
 import {drawWorld,drawVan,drawParcel,drawPerson,drawBarrier} from './world.js';
-import {alternatives,capacity,canTransfer,deadline,initial,initialMass,lanes,meeting,parcelMass,routes,homes,target,door} from './model.js';
+import {alternatives,capacity,canTransfer,deadline,initial,initialMass,lanes,meeting,parcelMass,routes,homes,target,door,roadZ,detourZ,delay} from './model.js';
 
 const el=id=>document.getElementById(id);
 const clock=t=>'10:'+String(Math.floor(t+1e-6)).padStart(2,'0');
@@ -10,12 +10,14 @@ const mix=(a,b,t)=>a.map((v,i)=>blend(v,b[i],t));
 const smooth=t=>{const x=clamp(t);return x*x*(3-2*x);};
 const names={A:'А',B:'Б',C:'В'};
 const duration=86;
+const playbackRate=1.16;
+const playbackSeconds=Math.round(duration/playbackRate);
 const chapters=[
  {at:0,name:'Погрузка',title:'Три фургона получают заказы',copy:'А забирает три коробки, Б — две, В — одну. Жёлтая D‑104 загружается в фургон А.'},
  {at:8,name:'Выезд',title:'Каждый едет по своему маршруту',copy:'Три фургона выезжают по отдельным дорогам. Покупатель ждёт D‑104 до 10:27.'},
- {at:15,name:'Задержка',title:'А опаздывает на 9 минут',copy:'А останавливается у перекрытия. Прогноз вручения изменился с 10:16 на 10:36.'},
- {at:21,name:'Опрос водителей',title:'Кто успеет доставить коробку?',copy:'Диспетчер сравнивает время доставки и вместимость трёх фургонов.'},
- {at:29,name:'Точка встречи',title:'А и Б подъезжают к парковке',copy:'Б берёт заказ: он успеет к 10:27. В продолжает свой рейс.'},
+ {at:15,name:'Задержка',title:'А опаздывает на 9 минут',copy:'Прямая дорога А закрыта. Объезд добавит 20 минут: вместо 10:16 посылка приедет в 10:36.'},
+ {at:21,name:'Опрос водителей',title:'Кто успеет доставить коробку?',copy:'А опоздает из-за объезда. У В перегруз: 4 кг уже в кузове, ещё 3 кг весит D‑104. Б проходит обе проверки.'},
+ {at:29,name:'Точка встречи',title:'А и Б подъезжают к парковке',copy:'А едет в объезд к парковке. Б подъезжает со своей дороги. В продолжает рейс со своим грузом.'},
  {at:39,name:'Передача',title:'D‑104 переходит от А к Б',copy:'У парковки оба фургона стоят. Курьер переносит коробку между кузовами. После приёма посылка закрепляется за Б.'},
  {at:48,name:'Вручение',title:'У каждого адреса своя коробка',copy:'Фургон останавливается, курьер несёт коробку к двери. Зелёная отметка означает, что заказ вручён.'},
  {at:62,name:'Заказ D‑104',title:'Б привозит жёлтую коробку',copy:'Первые два заказа Б уже вручены. Теперь он несёт D‑104 к дому покупателя.'},
@@ -25,7 +27,7 @@ const timeline=[[0,0],[8,0],[15,2],[21,3],[29,5],[39,10],[46,11],[48,11],[62,25]
 const cameras=[
  [0,-19.5,0,0,.39,.66,12.0],[7,-18.5,0,0,.44,.67,13.2],
  [9,-15,0,0,.2,.76,15],[15,-8.6,0,0,.18,.78,17],
- [28,-6,0,0,.28,.74,15],[39,-3.6,.1,-4.5,.4,.55,7.8],
+ [28,-7,0,-2.5,.26,.74,17.4],[35,-6.5,0,-2.9,.23,.70,17.4],[39,-3.6,.1,-4.5,.4,.55,7.8],
  [47,-3.3,.1,-4.5,.34,.55,8.2],[48,3,0,0,.20,.78,19.5],
  [61,16,0,0,.21,.76,18],[63,25,.1,0,.32,.54,8.3],
  [67,27,.2,-.8,.35,.55,7.4],[72,16,0,0,.2,.78,18.3],[86,17,0,0,.2,.78,18.3]
@@ -44,7 +46,7 @@ function sample(points,value,ease=false){
  return mix(a.slice(1),b.slice(1),ease?smooth(t):t);
 }
 const departure={
- A:[[0,startX],[2,-14],[5,-14],[7,-9],[10,parkingX],[11,parkingX]],
+ A:[[0,startX],[2,-15],[5,-15],[7,-9],[10,parkingX],[11,parkingX]],
  B:[[0,startX],[2,-13],[5,-8],[10,parkingX],[11,parkingX]],
  C:[[0,startX],[2,-12],[5,-6],[10,4]]
 };
@@ -59,7 +61,10 @@ const trips=Object.fromEntries(Object.keys(lanes).map(id=>[id,itinerary(id)]));
 const loads=Object.fromEntries(Object.entries(initial).flatMap(([courier,ids])=>
  ids.map((id,i)=>[id,{courier,i,from:1+i*1.65,to:2.48+i*1.65}])));
 function vanOf(id,minute){
- return {x:sample(trips[id],minute)[0],z:lanes[id],angle:Math.PI/2};
+ const x=sample(trips[id],minute)[0];
+ const center=id==='A'&&minute>=5&&minute<=meeting.at?detourZ:p=>roadZ(id,p);
+ const tangent=(center(x+.12)-center(x-.12))/.24;
+ return {x,z:center(x),angle:Math.atan2(1,tangent)};
 }
 function loadBox(id,s,vans){
  const load=loads[id],van=vans[load.courier];
@@ -76,7 +81,7 @@ function dropBox(stop,van,minute){
  const destination=door(stop.id);
  const f=smooth((minute-stop.arrival)/(stop.finish-stop.arrival));
  const rear=[van.x-1.52,.65,van.z];
- const curb=[destination[0],.64,van.z-1.18];
+ const curb=[destination[0],.64,roadZ(homes[stop.id].lane,destination[0])-1.18];
  return f<.55?mix(rear,curb,f/.55):mix(curb,destination,(f-.55)/.45);
 }
 function view(s,width){
@@ -127,6 +132,16 @@ function facts(index,time){
  const count=id=>initial[id].filter(order=>elapsed>=loads[order].to).length;
  const handoff=time>=meeting.at+meeting.service;
  const delivered=Object.fromEntries(Object.entries(routes).map(([id,stops])=>[id,stops.filter(stop=>time>=stop.finish).length]));
+ if(index===3){
+   const current=initialMass.C, total=alternatives.C.mass, limit=capacity.C;
+   const percentage=mass=>100*mass/total;
+   return '<div class="choice bad"><b>А</b><span>16 мин по плану + '+delay.extra+' мин объезда → <strong>10:36</strong></span></div>'+
+     '<div class="choice good"><b>Б</b><span><strong>10:27</strong> · '+alternatives.B.mass+' кг при лимите '+capacity.B+' кг</span></div>'+
+     '<div class="choice bad"><b>В</b><div><strong>'+total+' кг при лимите '+limit+' кг</strong>'+
+     '<div class="weight" role="img" aria-label="4 кг в кузове, ещё 3 кг посылка, перегруз 2 кг">'+
+     '<i style="width:'+percentage(current)+'%"></i><i style="width:'+percentage(parcelMass)+'%"></i><em style="left:'+percentage(limit)+'%"></em></div>'+
+     '<small>'+current+' кг в кузове + '+parcelMass+' кг D‑104 · лишние '+(total-limit)+' кг</small></div></div>';
+ }
  const configuration=Object.keys(lanes).map(id=>{
    if(index===0)return ['Загружено '+count(id)+' / '+initial[id].length,''];
    if(index===1)return [id==='A'?'В пути · прогноз 10:16':'В пути по своему маршруту',''];
@@ -141,7 +156,7 @@ function drawScene(s,time) {
  const vans=Object.fromEntries(Object.keys(lanes).map(id=>[id,vanOf(id,time)]));
  const list=[];
  drawWorld(renderer.draw);
- if(s>=14&&s<29)drawBarrier(renderer.draw);
+ if(s>=14&&s<39)drawBarrier(renderer.draw);
  for(const [id,van] of Object.entries(vans)){
    const transfer=id!=='C'&&s>=39&&s<47;
    const unloading=routes[id].some(stop=>time>=stop.arrival&&time<stop.finish);
@@ -182,12 +197,13 @@ function drawScene(s,time) {
    label('van-'+id,cargo?names[id]+' · D‑104':names[id],id==='A'?'warning':id==='C'?'blue':'',[van.x,2.1,van.z],list);
  }
  if(s<8)label('warehouse',labelMeta.warehouse,'home',[-24.5,4.2,0],list);
- if(s>=15&&s<26)label('risk',labelMeta.risk,'warning',[-12,1.58,-9],list);
+ if(s>=15&&s<39)label('risk','Проезд закрыт','warning',[-12,1.42,-9],list);
+ if(s>=15&&s<39)label('detour','Объезд · +'+delay.extra+' мин','cargo',[-9,1.04,detourZ(-9)],list);
  if(s>=29&&s<39)label('parking',labelMeta.parking,'home',[parkingX,1.1,-4.5],list);
  if(s>=48){
    for(const [id,home] of Object.entries(homes)){
      const done=routes[home.lane].some(stop=>stop.id===id&&time>=stop.finish);
-     label('house-'+id,id===target?'Дом D‑104':id+(done?' ✓':''),done?'delivered':'home',[home.x,id===target?3.05:2.53,lanes[home.lane]-3.54],list);
+     label('house-'+id,id===target?'Дом D‑104':id+(done?' ✓':''),done?'delivered':'home',[home.x,id===target?3.05:2.53,roadZ(home.lane,home.x)-3.54],list);
    }
  }
  layoutLabels(list);
@@ -200,7 +216,7 @@ function render(){
  const markup=facts(index,time);
  if(markup!==previousFacts){el('choices').innerHTML=markup;previousFacts=markup;}
  el('progress').value=elapsed/duration;
- el('elapsed').textContent=Math.floor(elapsed)+' / '+duration+' с';
+ el('elapsed').textContent=Math.round(elapsed/playbackRate)+' / '+playbackSeconds+' с';
  if(!renderer)return;
  const s=reduceMotion.matches?Math.floor(elapsed*2)/2:elapsed;
  const [minute]=sample(timeline,s);
@@ -208,7 +224,7 @@ function render(){
 }
 function advance(now){
  if(paused)return;
- if(previous!==null)elapsed=Math.min(duration,elapsed+Math.max(0,now-previous)/1000);
+ if(previous!==null)elapsed=Math.min(duration,elapsed+Math.max(0,now-previous)*playbackRate/1000);
  previous=now;render();
  if(elapsed<duration)token=requestAnimationFrame(advance);
  else el('pause').textContent='Повторить';
