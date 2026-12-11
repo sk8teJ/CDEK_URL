@@ -1,17 +1,28 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Курьерская смена · D-104</title><link rel="stylesheet" href="style.css"></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Посылка D-104 · Доставка вовремя</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
-<header><div><p class="eyebrow">Доставка последней мили</p><h1>Курьерская смена</h1></div><div class="clock"><small>Время модели</small><strong id="clock">10:00</strong></div></header>
+<header class="header"><div><p class="eyebrow">Курьерская доставка · учебное демо</p><h1>Успеет ли посылка?</h1></div><div class="deadline"><span>Покупатель ждёт до</span><strong>10:27</strong></div></header>
 <div class="layout">
-<section class="map-card" aria-label="Карта курьерских маршрутов">
-<div class="map-head"><div><h2>Маршруты доставки</h2><p>Один склад, три курьера, шесть заказов</p></div><div class="legend"><span>A</span><span>B</span><span>C</span></div></div>
-<svg id="map" viewBox="0 0 760 470" role="img" aria-labelledby="map-title"><title id="map-title">Схема района с курьерами, складом и адресами</title><defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#dfebe4" stroke-width="1"/></pattern></defs><rect width="760" height="470" fill="#f3f8f2"/><rect width="760" height="470" fill="url(#grid)"/><g id="roads"></g><g id="routes"></g><g id="markers"></g><g id="vehicles"></g><g id="parcel"><rect x="-12" y="-9" width="24" height="18" rx="4" fill="#fccd64" stroke="#67461b" stroke-width="2"/><path d="M0 -8V8" stroke="#67461b" stroke-width="2"/></g></svg>
-<div class="transport"><div class="buttons"><button id="guided">Показать сценарий</button><button id="play" class="secondary">Запустить вручную</button><button id="step" class="secondary">+1 мин</button><button id="reset" class="secondary">Сброс</button></div><label class="scrub" for="seek"><span>10:00</span><input id="seek" type="range" min="0" max="52" step="1" value="0" aria-label="Время сценария"><span>10:52</span></label></div>
+<section class="map-card" aria-label="Учебная карта"><div class="map-toolbar"><span id="mapCaption"></span><span id="clock">10:02</span></div>
+<svg id="map" viewBox="0 0 760 490" role="img" aria-labelledby="mapTitle">
+<title id="mapTitle">Схема маршрута от склада до покупателя</title>
+<defs><pattern id="blocks" width="71" height="66" patternUnits="userSpaceOnUse"><rect x="6" y="7" width="53" height="46" rx="8" fill="#e1eadf"/><path d="M66 0v66M0 60h71" stroke="#f8faf6" stroke-width="7"/></pattern></defs>
+<rect width="760" height="490" fill="#edf3e9"/><rect width="760" height="490" fill="url(#blocks)"/>
+<path d="M0 111Q180 56 359 116T760 106" fill="none" stroke="#d4e6dc" stroke-width="37"/>
+<g id="roads"></g><g id="route"></g><g id="stops"></g>
+<g id="warehouse" transform="translate(113 353)"><circle cy="-10" r="31" fill="#fff"/><path d="M-19 -14 0 -29 19 -14v23h-38z" fill="#244637"/><rect x="-7" y="-9" width="14" height="18" rx="2" fill="#d2e8d8"/><text class="landmark" text-anchor="middle" y="43">Склад</text></g>
+<g id="customer" transform="translate(600 188)"><circle r="28" fill="#fff"/><circle r="17" id="customerPin" fill="#264936"/><path d="M-6 2 0 -5 6 2v6h-12z" fill="#fff"/><text class="landmark" text-anchor="middle" y="-38">Покупатель</text></g>
+<g id="courier"><circle r="17" fill="#135bd2" stroke="white" stroke-width="3"/><text text-anchor="middle" dy=".35em" fill="white" font-weight="800">Б</text></g>
+<g id="parcel"><rect x="-13" y="-10" width="26" height="20" rx="5" fill="#ffca55" stroke="#704711" stroke-width="1.6"/><path d="M0 -9v8" stroke="#704711" stroke-width="2"/></g>
+</svg>
+<footer class="map-footer"><span><i></i>Посылка D-104</span><span>Условная карта · время ускорено</span></footer>
 </section>
-<aside class="detail"><div class="order-head"><span class="eyebrow">Заказ D-104</span><span id="badge" class="badge"></span></div><h2 id="phase" aria-live="polite"></h2><p id="explain"></p><div class="times"><div><small>Вручение</small><strong id="eta"></strong></div><div><small>Конец окна</small><strong>10:27</strong></div></div>
-<div id="candidates"></div><div id="actions" class="buttons"><button id="preview">Показать маршрут B</button><button id="propose">Предложить передачу</button><button id="accept">B принимает</button><button id="scan">Сканировать выдачу</button></div>
-<div id="progress"></div><button id="compare" class="secondary">Сравнить сценарии</button></aside>
-</div>
-<section id="comparison" class="comparison" hidden><h2>Результат одной и той же смены</h2><div id="compare-grid"></div></section>
-<details><summary>Журнал событий</summary><ol id="journal"></ol></details>
-</main><script src="model.js"></script><script src="app.js"></script></body></html>
+<section class="story" aria-live="polite">
+<ol id="stages" class="stages"><li>Задержка</li><li>Передача</li><li>Вручение</li></ol>
+<div id="status" class="status"></div><h2 id="headline"></h2><p id="description"></p>
+<div class="times"><div><span>Если везёт А</span><strong id="etaA"></strong><small>опоздает на 9 минут</small></div><div><span>Если везёт Б</span><strong id="etaB"></strong><small>успеет вовремя</small></div></div>
+<button id="transfer">Передать посылку курьеру Б <span aria-hidden="true">→</span></button>
+<button id="reset" class="secondary" hidden>↻ Показать ещё раз</button>
+<details><summary>Как система выбрала Б?</summary><p>Посылка ещё на складе. У Б есть место, и после двух своих доставок он успеет к покупателю до конца окна.</p></details>
+</section>
+</div></main><script src="model.js"></script><script src="app.js"></script></body></html>
